@@ -148,7 +148,7 @@ tools = [
                     "query": {"type": "string","description": "User's fashion request in natural language"},
                     "gender": {"type": "string","enum": ["male", "female", "unisex"],"description": "Intended gender for the product"},
                     "image_path": {"type": ["string", "null"],"description": "Path to reference image if provided, else null"},
-                    "category": {"type": "string","enum": CATEGORIES,"description": "Product category chosen from allowed list"},
+                    "category": {"type": "array","enum": CATEGORIES,"description": "Product category chosen from allowed list"},
                     "max_price": {"type": "number","description": "Maximum budget user is willing to spend"},
                     "k": {"type": "integer","description": "Number of top results to return","default": 5}
                 },
@@ -394,9 +394,12 @@ def run_chat(chat_history: List[Dict[str, Any]], user_message: str, image_path: 
                     continue
 
                 try:
+                    
                     args = json.loads(tool_call.function.arguments)
-
                     if tool_call.function.name == "retrieve_items":
+                        
+                        if image_path and not args.get("image_path"):
+                            args["image_path"] = image_path
                         try:
                             results = retrieve_items(**args)
                         except Exception as e:
@@ -522,7 +525,7 @@ if current_turn_image_paths:
     cols = st.columns(min(3, len(current_turn_image_paths)))
     for i, p in enumerate(current_turn_image_paths):
         with cols[i % len(cols)]:
-            st.image(p, caption=f"Reference {i+1}", width=200)
+            st.image(p, caption=f"Reference {i+1}", use_column_width=True)
 
 # Render previous chat messages
 for msg in st.session_state.display_messages:
@@ -530,8 +533,7 @@ for msg in st.session_state.display_messages:
         if msg.get("images"):
             # show images first for the message, then text
             for p in msg["images"]:
-                st.image(p, width=200)
-
+                st.image(p, use_column_width=True)
         # Render markdown (images and links inline)
         st.markdown(msg["content"])
 
@@ -571,7 +573,7 @@ def render_outfit_json(json_str: str):
                             st.markdown(f":x: {err}")
                         else:
                             if img:
-                                st.image(img, width=200)
+                                st.image(img, use_column_width=True)
                             line = []
                             if title and url:
                                 line.append(f"[{title}]({url})")
