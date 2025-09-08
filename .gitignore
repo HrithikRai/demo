@@ -1,0 +1,5 @@
+.env
+.venv/
+.flashrank_cache/
+__pycache__
+trials/
